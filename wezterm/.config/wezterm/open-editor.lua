@@ -21,7 +21,13 @@ local function filter(tbl, predicate)
 	return result
 end
 
-local function hx_pane(window)
+local function editor_name()
+	local editor = os.getenv("EDITOR") or "ms"
+	local cmd = editor:match("^(%S+)") or "ms"
+	return basename(cmd)
+end
+
+local function editor_pane(window)
 	local success, stdout = wezterm.run_child_process({ "/opt/homebrew/bin/wezterm", "cli", "list", "--format=json" })
 
 	if success then
@@ -38,7 +44,7 @@ local function hx_pane(window)
 			local pane = wezterm.mux.get_pane(p.pane_id)
 			if pane then
 				local process = basename(pane:get_foreground_process_name())
-				if process == "hx" then
+				if process == editor_name() then
 					return pane
 				end
 			end
@@ -46,8 +52,8 @@ local function hx_pane(window)
 	end
 end
 
-function M.open_with_hx(window, filename)
-	local target_pane = hx_pane(window)
+function M.open_with_editor(window, filename)
+	local target_pane = editor_pane(window)
 
 	if target_pane then
 		local command = ":open " .. filename .. "\r\n"
@@ -62,9 +68,9 @@ M.filters = {}
 
 function M.QuickSelect()
 	local patterns = {
-    "[^\"\\s]+\\.go:\\d+",
-    "[^\"\\s]+\\.go:\\d+:\\d+",
-    "https?://\\S+",
+		'[^"\\s]+\\.go:\\d+',
+		'[^"\\s]+\\.go:\\d+:\\d+',
+		"https?://\\S+",
 	}
 
 	return act.QuickSelectArgs({
@@ -76,7 +82,7 @@ function M.QuickSelect()
 			if selection:match("^https?://") then
 				wezterm.open_with(selection)
 			else
-				return M.open_with_hx(window, selection)
+				return M.open_with_editor(window, selection)
 			end
 		end),
 	})

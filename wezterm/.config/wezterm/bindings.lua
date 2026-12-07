@@ -1,6 +1,6 @@
 local wezterm = require("wezterm")
 local act = wezterm.action
-local openinhelix = require("open-helix")
+local openineditor = require("open-editor")
 
 local platform = {
 	is_mac = wezterm.target_triple:find("darwin") ~= nil,
@@ -38,7 +38,7 @@ return function(choose_project)
 		{ key = "t", mods = mod.SUPER, action = act.SpawnTab("CurrentPaneDomain") },
 
 		{ key = "/", mods = mod.SUPER, action = act.QuickSelect },
-		{ key = "/", mods = mod.SUPER_CTRL, action = openinhelix.QuickSelect() },
+		{ key = "/", mods = mod.SUPER_CTRL, action = openineditor.QuickSelect() },
 
 		{ key = "d", mods = mod.SUPER, action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
 		{ key = "d", mods = "SHIFT|" .. mod.SUPER, action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
